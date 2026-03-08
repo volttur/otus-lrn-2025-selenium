@@ -1,115 +1,46 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
+from page_objects.admin_page import AdminPage
+from page_objects.home_page import HomePage
+from page_objects.catalogue_page import CataloguePage
 
 def test_login_admin(admin_login):
     browser = admin_login
-    title = WebDriverWait(browser, 4).until(EC.title_is("Dashboard"))
-    url = WebDriverWait(browser, 4).until(EC.url_contains("dashboard"))
+    title = AdminPage(browser).wait_title('Dashboard', 4)
+    url = AdminPage(browser).wait_url('dashboard', 4)
     assert title is not None, "Login unsuccessful. Bad title"
     assert url is not None, "Login unsuccessful. Bad url"
 
 
 def test_cart_adding(get_browser, get_url):
-    browser = get_browser
-    url = get_url
-    browser.get(url)
-    add_to_cart_btn = WebDriverWait(browser, 5).until(
-        EC.element_to_be_clickable(
-            (
-                By.XPATH,
-                "//div[@class='product-thumb']//div[@class='description']//a[contains(text(), 'iPhone')]/../../..//button//i[contains(@class, 'shopping-cart')]/..",
-            )
-        )
-    )
-    browser.execute_script("arguments[0].click();", add_to_cart_btn)
-    alert_close_btn = WebDriverWait(browser, 10).until(
-        EC.visibility_of_element_located((By.XPATH, "//div[@id='alert']//button"))
-    )
-    alert_close_btn.click()
-    cart = WebDriverWait(browser, 4).until(
-        EC.element_to_be_clickable((By.XPATH, "//div[@id='header-cart']//button"))
-    )
-    browser.execute_script("arguments[0].click();", cart)
-    item_in_cart = (
-        WebDriverWait(browser, 4)
-        .until(
-            EC.visibility_of_element_located(
-                (By.XPATH, "//a[contains(text(), 'iPhone')]")
-            )
-        )
-        .text
-    )
-    assert item_in_cart is not None, "No item in the cart"
-    assert item_in_cart == "iPhone", "Wrong item in the cart"
+    HomePage(get_browser).browser_start(get_url)
+    HomePage(get_browser).click_add_to_cart_btn()
+    HomePage(get_browser).click_alert_close_btn()
+    item_in_cart = HomePage(get_browser).find_item_in_cart()
+    print(item_in_cart.text)
+    assert item_in_cart.text is not None, "No item in the cart"
+    assert item_in_cart.text == "iPhone", "Wrong item in the cart"
 
 
 def test_changing_currency_main_page(get_browser, get_url):
-    browser = get_browser
-    url = get_url
-    browser.get(url)
+    HomePage(get_browser).browser_start(get_url)
     new_price = None
-    old_price = browser.find_element(
-        By.XPATH,
-        "//div[@class='product-thumb']//h4//a[contains(text(), 'iPhone')]/../..//span[@class='price-new']",
-    ).text
-    currency_list = WebDriverWait(browser, 5).until(
-        EC.visibility_of_element_located((By.XPATH, "//form[@id='form-currency']"))
-    )
-    currency_list.click()
-    currency_btn = WebDriverWait(browser, 5).until(
-        EC.visibility_of_element_located(
-            (By.XPATH, "//form[@id='form-currency']//a[@href='EUR']")
-        )
-    )
-    WebDriverWait(browser, 5).until(lambda _: currency_btn.is_enabled())
-    currency_btn.click()
-    is_new_price = WebDriverWait(browser, 5).until(
-        EC.text_to_be_present_in_element(
-            (
-                By.XPATH,
-                "//div[@class='product-thumb']//h4//a[contains(text(), 'iPhone')]/../..//span[@class='price-new']",
-            ),
-            "€",
-        )
-    )
+    old_price = HomePage(get_browser).find_old_price()
+    HomePage(get_browser).click_currency_list()
+    HomePage(get_browser).click_currency_btn()
+    is_new_price = HomePage(get_browser).check_new_price()
     if is_new_price:
-        new_price = browser.find_element(
-            By.XPATH,
-            "//div[@class='product-thumb']//h4//a[contains(text(), 'iPhone')]/../..//span[@class='price-new']",
-        )
-    assert old_price != new_price.text, "Same price for different currencies"
+        new_price = HomePage(get_browser).find_new_price()
+    assert old_price.text != new_price.text, "Same price for different currencies"
     assert "€" in new_price.text, "Wrong currency"
 
 
 def test_changing_currency_catalogue_page(get_browser, get_url):
-    browser = get_browser
-    url = get_url
-    browser.get(f"{url}/en-gb/catalog/laptop-notebook")
+    CataloguePage(get_browser).browser_start(f"{get_url}/en-gb/catalog/laptop-notebook")
     new_price = None
-    old_price = browser.find_element(
-        By.XPATH, "//div[@class='product-thumb']//span[@class='price-new']"
-    ).text
-    currency_list = WebDriverWait(browser, 5).until(
-        EC.visibility_of_element_located((By.XPATH, "//form[@id='form-currency']"))
-    )
-    currency_list.click()
-    currency_btn = WebDriverWait(browser, 5).until(
-        EC.visibility_of_element_located(
-            (By.XPATH, "//form[@id='form-currency']//a[@href='EUR']")
-        )
-    )
-    WebDriverWait(browser, 5).until(lambda _: currency_btn.is_enabled())
-    currency_btn.click()
-    is_new_price = WebDriverWait(browser, 5).until(
-        EC.text_to_be_present_in_element(
-            (By.XPATH, "//div[@class='product-thumb']//span[@class='price-new']"), "€"
-        )
-    )
+    old_price = CataloguePage(get_browser).find_old_price()
+    CataloguePage(get_browser).click_currency_list()
+    CataloguePage(get_browser).click_currency_btn()
+    is_new_price = CataloguePage(get_browser).check_new_price()
     if is_new_price:
-        new_price = browser.find_element(
-            By.XPATH, "//div[@class='product-thumb']//span[@class='price-new']"
-        )
-    assert old_price != new_price.text, "Same price for different currencies"
+        new_price = CataloguePage(get_browser).find_new_price()
+    assert old_price.text != new_price.text, "Same price for different currencies"
     assert "€" in new_price.text, "Wrong currency"

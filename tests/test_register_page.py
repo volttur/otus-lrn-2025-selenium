@@ -1,15 +1,13 @@
-from selenium.webdriver.common.by import By
+from page_objects.register_page import RegisterPage
 
 
 def test_register_page(get_browser, get_url):
-    browser = get_browser
-    url = get_url
-    browser.get(f"{url}/index.php?route=account/register")
-    input_first_name = browser.find_element(By.XPATH, "//input[@id='input-firstname']")
-    input_last_name = browser.find_element(By.XPATH, "//input[@id='input-lastname']")
-    input_email = browser.find_element(By.XPATH, "//input[@id='input-email']")
-    input_password = browser.find_element(By.XPATH, "//input[@id='input-password']")
-    input_agreement_checkbox = browser.find_element(By.XPATH, "//input[@name='agree']")
+    RegisterPage(get_browser).browser_start(f"{get_url}/index.php?route=account/register")
+    input_first_name = RegisterPage(get_browser).find_input_first_name()
+    input_last_name = RegisterPage(get_browser).find_input_last_name()
+    input_email = RegisterPage(get_browser).find_input_email()
+    input_password = RegisterPage(get_browser).find_input_password()
+    input_agreement_checkbox = RegisterPage(get_browser).find_agreement_checkbox()
     assert input_first_name is not None, "There is no input for first name"
     assert input_last_name is not None, "There is no input for first name"
     assert input_email is not None, "There is no input for first name"
