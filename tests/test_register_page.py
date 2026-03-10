@@ -2,7 +2,9 @@ from page_objects.register_page import RegisterPage
 
 
 def test_register_page(get_browser, get_url):
-    RegisterPage(get_browser).browser_start(f"{get_url}/index.php?route=account/register")
+    RegisterPage(get_browser).browser_start(
+        f"{get_url}/index.php?route=account/register"
+    )
     input_first_name = RegisterPage(get_browser).find_input_first_name()
     input_last_name = RegisterPage(get_browser).find_input_last_name()
     input_email = RegisterPage(get_browser).find_input_email()

@@ -5,7 +5,9 @@ import re
 
 @pytest.mark.parametrize("price", [1202])
 def test_product_page(get_browser, get_url, price):
-    ProductPage(get_browser).browser_start(f"{get_url}/en-gb/product/laptop-notebook/macbook-air")
+    ProductPage(get_browser).browser_start(
+        f"{get_url}/en-gb/product/laptop-notebook/macbook-air"
+    )
 
     title = ProductPage(get_browser).find_title()
     cost = ProductPage(get_browser).find_cost()

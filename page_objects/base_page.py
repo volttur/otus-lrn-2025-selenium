@@ -37,7 +37,13 @@ class BasePage:
 
     def click_js(self, path, locator=LOCATOR, time=TIME):
         element = self.wait_visibility(path, locator, time)
-        self.browser.execute_script('arguments[0].click();', element)
+        self.browser.execute_script("arguments[0].click();", element)
+        return self.browser
+
+    def click_js_wait_enabled(self, path, locator=LOCATOR, time=TIME):
+        element = self.wait_visibility(path, locator, time)
+        self.wait_enabled(element)
+        self.browser.execute_script("arguments[0].click();", element)
         return self.browser
 
     def browser_start(self, url):
@@ -50,3 +56,18 @@ class BasePage:
         return WebDriverWait(self.browser, time).until(
             EC.text_to_be_present_in_element((locator, path), text)
         )
+
+    def set_field(self, path, text, locator=LOCATOR, time=TIME):
+        element = self.wait_visibility(path)
+        element.send_keys(text)
+
+    def refresh_page(self):
+        self.browser.refresh()
+
+    def wait_alert(self, time=TIME):
+        return WebDriverWait(self.browser, time).until(EC.alert_is_present())
+
+    def accept_alert(self, time=TIME):
+        element = self.wait_alert(time)
+        element.accept()
+        return self.browser

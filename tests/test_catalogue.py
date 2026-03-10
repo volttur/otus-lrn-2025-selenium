@@ -2,7 +2,7 @@ from page_objects.catalogue_page import CataloguePage
 
 
 def test_catalogue_page(get_browser, get_url):
-    CataloguePage(get_browser).browser_start(f'{get_url}/en-gb/catalog/laptop-notebook')
+    CataloguePage(get_browser).browser_start(f"{get_url}/en-gb/catalog/laptop-notebook")
     product_cards = CataloguePage(get_browser).find_product_cards()
     categories = CataloguePage(get_browser).find_categories()
     comparing_btn = CataloguePage(get_browser).find_comparing_btn()
